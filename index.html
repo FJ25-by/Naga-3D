@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
 <title>Naga Merapi 3D</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
   :root{
     --bg:#0b0e16; --panel:rgba(12,16,24,.78); --line:rgba(255,196,120,.26);
@@ -160,6 +161,31 @@
     .shopStage{height:240px}
     .shopNavBtn{width:38px;height:38px;font-size:19px}
   }
+  #stick{width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,210,120,.35);background:rgba(12,16,24,.32);position:relative;touch-action:none;pointer-events:auto}
+  #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,170,70,.75);pointer-events:none}
+  #touchUI{touch-action:none;bottom:calc(14px + env(safe-area-inset-bottom));left:16px;right:16px}
+  .touchActions{align-items:flex-end}
+  .tAct i{font-size:20px}
+  @media (pointer:coarse),(max-width:760px){
+    .hud{padding:6px}
+    .topRow{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:start}
+    .topRow>.card:first-child{padding:6px 8px;max-width:190px}
+    .stats{gap:8px}.stat label{font-size:8px}.stat b{font-size:13px}
+    .dragonTag,.barRow span,.perfBox,.statusPills,.missionSkill,.radarLegend{display:none}
+    .bars{min-width:0;gap:3px;margin-top:4px}.barRow{grid-template-columns:1fr}.bar{height:5px}
+    .rightTop{grid-column:2;grid-row:1;gap:6px}
+    .chip{width:36px;height:36px;padding:0;font-size:0}.chip i{font-size:14px}
+    .missionCard{grid-column:1;min-width:0;width:170px;padding:5px 8px;background:rgba(16,18,28,.55)}
+    .missionTitle{font-size:11px}.missionHead{font-size:8px}.missionSub{font-size:9px}#missionReward{display:none}
+    .bottomRow{margin:0;position:absolute;right:8px;top:50px}
+    .radarWrap{width:72px;height:72px;opacity:.8}
+    #toast{top:auto;bottom:160px;font-size:11px;width:max-content;max-width:88vw}
+  }
+  @media (pointer:coarse) and (max-height:500px){
+    #stick{width:108px;height:108px}#knob{left:29px;top:29px}
+    .tAct{width:58px;height:58px}
+    #toast{bottom:16px;max-width:45vw}
+  }
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
@@ -181,7 +207,7 @@
         <div class="stat"><label>Combo</label><b id="comboVal" class="combo">x1</b></div>
         <div class="stat"><label>Erupsi</label><b id="levelVal">Lv 1</b></div>
       </div>
-      <div class="dragonTag" id="dragonTag">🔥 Naga Merapi</div>
+      <div class="dragonTag" id="dragonTag"><i class="fa-solid fa-fire"></i> Naga Merapi</div>
       <div class="bars">
         <div class="barRow"><span>Nyawa</span><div class="bar"><i id="hpBar" style="width:100%"></i></div></div>
         <div class="barRow"><span>Boost</span><div class="bar"><i id="boostBar" style="width:100%"></i></div></div>
@@ -190,7 +216,7 @@
     </div>
 
     <div class="card missionCard" id="missionCard">
-      <div class="missionHead"><span>🎯 Misi Aktif</span><span class="done" id="missionDoneVal">Selesai: 0</span></div>
+      <div class="missionHead"><span><i class="fa-solid fa-bullseye"></i> Misi Aktif</span><span class="done" id="missionDoneVal">Selesai: 0</span></div>
       <div class="missionTitle" id="missionTitle">Terobos 3 Cincin Api</div>
       <div class="missionSkill" id="missionSkill">Skill: Semburan Api</div>
       <div class="missionBar"><i id="missionBar"></i></div>
@@ -206,10 +232,10 @@
         </div>
       </div>
       <div class="btnRow">
-        <button class="chip shopBtn" id="shopBtn" title="Toko Naga (B)">🛒 Toko</button>
-        <button class="chip" id="camBtn" title="Ganti Kamera (C)">🎥 Standar</button>
-        <button class="chip" id="muteBtn" title="Suara (M)">🔊</button>
-        <button class="chip" id="fxBtn" title="Panel Efek (E)">⚙ Efek</button>
+        <button class="chip shopBtn" id="shopBtn" title="Toko Naga (B)"><i class="fa-solid fa-store"></i> Toko</button>
+        <button class="chip" id="camBtn" title="Ganti Kamera (C)"><i class="fa-solid fa-video"></i> Standar</button>
+        <button class="chip" id="muteBtn" title="Suara (M)"><i class="fa-solid fa-volume-high"></i></button>
+        <button class="chip" id="fxBtn" title="Panel Efek (E)"><i class="fa-solid fa-sliders"></i> Efek</button>
       </div>
     </div>
   </div>
@@ -220,27 +246,27 @@
       <span class="pill" id="fovPill">FOV: <b>62°</b></span>
       <span class="pill" id="blurPill">Blur: <b>Normal</b></span>
       <span class="pill" id="lavaPill">Pendar Lava: <b>0%</b></span>
-      <span class="pill fire" id="burnPill">🌲 Terbakar: <b>0</b></span>
-      <span class="pill ice" id="freezePill">❄ Membeku: <b>0</b></span>
-      <span class="pill cloud" id="cloudPill" style="display:none">☁ Dalam Awan</span>
+      <span class="pill fire" id="burnPill"><i class="fa-solid fa-tree"></i> Terbakar: <b>0</b></span>
+      <span class="pill ice" id="freezePill"><i class="fa-solid fa-snowflake"></i> Membeku: <b>0</b></span>
+      <span class="pill cloud" id="cloudPill" style="display:none"><i class="fa-solid fa-cloud"></i> Dalam Awan</span>
     </div>
     <div class="radarWrap">
       <canvas id="radar" width="140" height="140"></canvas>
-      <div class="radarLegend">●Cincin ◆Totem ▭Gerbang</div>
+      <div class="radarLegend">Radar</div>
     </div>
   </div>
 </div>
 
 <div class="card" id="fxPanel">
   <div class="panelHead">
-    <h3>⚙ Efek &amp; Performa HP</h3>
-    <button class="closeBtn" id="fxCloseBtn" type="button" title="Tutup Menu Efek (ESC)" aria-label="Tutup Menu Efek">×</button>
+    <h3><i class="fa-solid fa-sliders"></i> Efek &amp; Performa HP</h3>
+    <button class="closeBtn" id="fxCloseBtn" type="button" title="Tutup Menu Efek (ESC)" aria-label="Tutup Menu Efek"><i class="fa-solid fa-xmark"></i></button>
   </div>
   <div class="fxGrid" id="fxGrid"></div>
   <div class="presetRow">
-    <button id="presetAllOn">✨ Semua ON</button>
-    <button id="presetMobile">📱 Mode HP</button>
-    <button id="presetAllOff">⚡ Semua OFF</button>
+    <button id="presetAllOn"><i class="fa-solid fa-wand-magic-sparkles"></i> Semua ON</button>
+    <button id="presetMobile"><i class="fa-solid fa-mobile-screen"></i> Mode HP</button>
+    <button id="presetAllOff"><i class="fa-solid fa-bolt"></i> Semua OFF</button>
   </div>
   <div class="sliderRow">
     <header><span>Skala Resolusi</span><b id="resLabel">100%</b></header>
@@ -255,18 +281,18 @@
 <div id="shopPanel">
   <div class="shopBox">
     <div class="panelHead">
-      <h3>🛒 Toko Naga</h3>
+      <h3><i class="fa-solid fa-store"></i> Toko Naga</h3>
       <div style="display:flex;align-items:center;gap:10px">
-        <span class="shopWallet">🪙 <span id="shopWalletVal">0</span> Poin</span>
-        <button class="closeBtn" id="shopCloseBtn" type="button" title="Tutup Toko (ESC)" aria-label="Tutup Toko">×</button>
+        <span class="shopWallet"><i class="fa-solid fa-coins"></i> <span id="shopWalletVal">0</span> Poin</span>
+        <button class="closeBtn" id="shopCloseBtn" type="button" title="Tutup Toko (ESC)" aria-label="Tutup Toko"><i class="fa-solid fa-xmark"></i></button>
       </div>
     </div>
     <div class="shopStage">
       <span class="shopStageBadge" id="shopIndexBadge">1 / 4</span>
-      <button class="shopNavBtn prev" id="shopPrevBtn" type="button" title="Naga Sebelumnya (←)" aria-label="Naga Sebelumnya">‹</button>
+      <button class="shopNavBtn prev" id="shopPrevBtn" type="button" title="Naga Sebelumnya (←)" aria-label="Naga Sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
       <canvas id="shopCanvas"></canvas>
-      <button class="shopNavBtn next" id="shopNextBtn" type="button" title="Naga Selanjutnya (→)" aria-label="Naga Selanjutnya">›</button>
-      <div class="shopRotateHint">⇄ Geser untuk memutar naga di atas altar</div>
+      <button class="shopNavBtn next" id="shopNextBtn" type="button" title="Naga Selanjutnya (→)" aria-label="Naga Selanjutnya"><i class="fa-solid fa-chevron-right"></i></button>
+      <div class="shopRotateHint"><i class="fa-solid fa-arrows-left-right"></i> Geser untuk memutar naga di atas altar</div>
     </div>
     <div class="shopDots" id="shopDots"></div>
     <div class="shopDetail" id="shopDetail"></div>
@@ -280,8 +306,8 @@
     <div class="ready" id="readyMsg">Menyiapkan shader, tekstur PBR, hutan &amp; koleksi naga…</div>
     <button class="cta" id="startBtn" disabled>Mulai Terbang</button>
     <div class="introActions">
-      <button class="subCta shop" id="openShopIntro">🛒 Toko Naga</button>
-      <button class="subCta" id="openFxIntro">⚙ Atur Efek &amp; Mode HP</button>
+      <button class="subCta shop" id="openShopIntro"><i class="fa-solid fa-store"></i> Toko Naga</button>
+      <button class="subCta" id="openFxIntro"><i class="fa-solid fa-sliders"></i> Atur Efek &amp; Mode HP</button>
     </div>
     <div class="keys">
       <span><kbd>W/S</kbd> Naik/Tukik</span>
@@ -298,13 +324,10 @@
 </div>
 
 <div id="touchUI">
-  <div class="touchPad">
-    <div></div><button class="tBtn" data-key="up">▲</button><div></div>
-    <button class="tBtn" data-key="left">◀</button><button class="tBtn" data-key="down">▼</button><button class="tBtn" data-key="right">▶</button>
-  </div>
+  <div id="stick" aria-label="Analog gerak"><div id="knob"></div></div>
   <div class="touchActions">
-    <button class="tAct" data-key="boost">⚡<span>BOOST</span></button>
-    <button class="tAct" data-key="fire" id="touchFireBtn">🔥<span>API</span></button>
+    <button class="tAct" data-key="boost"><i class="fa-solid fa-bolt"></i><span>BOOST</span></button>
+    <button class="tAct" data-key="fire" id="touchFireBtn"><i class="fa-solid fa-fire"></i><span>API</span></button>
   </div>
 </div>
 <script type="module">
@@ -340,7 +363,7 @@ const fpsCtx = ui.fpsChart.getContext('2d');
 
 let toastTimer = 0;
 function showToast(msg, ms = 2100) {
-  ui.toast.textContent = msg;
+  ui.toast.innerHTML = msg;
   ui.toast.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ui.toast.classList.remove('show'), ms);
@@ -376,7 +399,7 @@ const DRAGON_SHOP = [
     id: 'merapi',
     name: 'Naga Merapi',
     type: 'Naga Api Barat',
-    icon: '🔥',
+    icon: '<i class="fa-solid fa-volcano"></i>',
     price: 0,
     swatch: 'linear-gradient(135deg,#ff5e18,#6b1008)',
     breathName: 'Api',
@@ -397,7 +420,7 @@ const DRAGON_SHOP = [
     id: 'ular',
     name: 'Naga Ular',
     type: 'Wyrm Angin Tanpa Sayap',
-    icon: '🐉',
+    icon: '<i class="fa-solid fa-wind"></i>',
     price: 1200,
     swatch: 'linear-gradient(135deg,#3cf0b4,#0d4a46)',
     breathName: 'Angin',
@@ -418,7 +441,7 @@ const DRAGON_SHOP = [
     id: 'es',
     name: 'Naga Es',
     type: 'Naga Kristal Beku',
-    icon: '❄️',
+    icon: '<i class="fa-solid fa-snowflake"></i>',
     price: 2400,
     swatch: 'linear-gradient(135deg,#7de7ff,#1b4d89)',
     breathName: 'Es',
@@ -439,7 +462,7 @@ const DRAGON_SHOP = [
     id: 'black',
     name: 'Black Dragon',
     type: 'Penguasa Obsidian Gelap',
-    icon: '🖤',
+    icon: '<i class="fa-solid fa-dragon"></i>',
     price: 4000,
     swatch: 'linear-gradient(135deg,#b566ff,#17131e)',
     breathName: 'Plasma',
@@ -680,6 +703,42 @@ class SoundEngine {
     o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.52);
   }
 }
+Object.assign(SoundEngine.prototype, {
+  noise(dur, type, f0, f1, vol, delay = 0) {
+    if (!this.ready || this.muted) return;
+    const t = this.ctx.currentTime + delay, s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.noiseBuf; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.2); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f).connect(g).connect(this.master); s.start(t, Math.random()); s.stop(t + dur);
+  },
+  tone(dur, wave, f0, f1, vol, delay = 0) {
+    if (!this.ready || this.muted) return;
+    const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = wave; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.15); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(this.master); o.start(t); o.stop(t + dur);
+  },
+  roar(id) {
+    const base = { merapi: 110, ular: 190, es: 240, black: 70 }[id] || 110;
+    this.tone(1.1, 'sawtooth', base * 1.5, base * 0.6, 0.16); this.tone(1.0, 'square', base * 0.76, base * 0.4, 0.07, 0.05); this.noise(1.1, 'lowpass', 1200, 200, 0.25);
+  },
+  wing(strength, wingless) {
+    if (wingless) { this.noise(0.55, 'bandpass', 500, 1700, 0.12); return; }
+    this.noise(0.34, 'lowpass', 900 * strength, 90, 0.5 * strength); this.tone(0.2, 'sine', 90, 45, 0.18 * strength);
+  },
+  ambient(dt, id, firing, burning, frozen, erupting) {
+    const hit = rate => Math.random() < dt * rate;
+    if (firing) {
+      if (id === 'es') { if (hit(14)) this.tone(0.16, 'sine', 2000 + Math.random() * 2000, 3800, 0.05); }
+      else if (id === 'ular') { if (hit(7)) this.noise(0.3, 'bandpass', 600, 2400, 0.18); }
+      else if (id === 'black') { if (hit(10)) this.tone(0.2, 'sawtooth', 180 + Math.random() * 200, 50, 0.08); }
+      else if (hit(18)) this.noise(0.09, 'bandpass', 500 + Math.random() * 1800, 300, 0.22);
+    }
+    if (burning && hit(Math.min(16, 3 + burning * 0.5))) this.noise(0.05, 'highpass', 1800 + Math.random() * 3000, 1200, 0.12);
+    if (frozen && hit(Math.min(2.5, 0.3 + frozen * 0.06))) this.tone(0.3, 'triangle', 1200 + Math.random() * 1600, 700, 0.035);
+    if (erupting && hit(6)) this.noise(0.6, 'lowpass', 300, 70, 0.3);
+  }
+});
 const sfx = new SoundEngine();
 // ---------- Tileable Procedural PBR Texture Generator ----------
 function tileNoise(u, v, period, seed) {
@@ -1328,8 +1387,8 @@ function updateForestStates(dt, time, firing, mouthPos, mouthDirVec) {
     forestFireLight.intensity = clamp(flameCount * 22, 40, 220) * (0.88 + Math.sin(time*11)*0.14);
   } else forestFireLight.intensity = 0;
 
-  ui.burnPill.innerHTML = `🌲 Terbakar: <b>${burningIndices.length}</b>`;
-  ui.freezePill.innerHTML = `❄ Membeku: <b>${frozenTreeIndices.length}</b>`;
+  ui.burnPill.innerHTML = `<i class="fa-solid fa-tree"></i> Terbakar: <b>${burningIndices.length}</b>`;
+  ui.freezePill.innerHTML = `<i class="fa-solid fa-snowflake"></i> Membeku: <b>${frozenTreeIndices.length}</b>`;
 }
 
 // ---------- Obstacles: Stone Arches, Ember Totems, & Magma Geysers (Freezable!) ----------
@@ -1765,28 +1824,28 @@ function spawnBoulder() {
 // ---------- Dragon-Specific Mission Pools ----------
 const MISSION_POOLS = {
   merapi: [
-    { type: 'burn',    skillLabel: '🔥 Skill Api: Bakar Hutan',    title: n => `Bakar ${n} Pohon Hutan`,       target: lv => 5 + Math.min(8, lv*2), reward: 340, heal: 16 },
-    { type: 'ring',    skillLabel: '🔥 Skill Api: Cincin Api',     title: n => `Terobos ${n} Cincin Api`,      target: lv => 2 + Math.min(4, Math.floor(lv/2)), reward: 360, heal: 18 },
-    { type: 'totem',   skillLabel: '🔥 Skill Api: Tiang Bara',     title: n => `Hancurkan ${n} Tiang Bara`,    target: lv => 1 + Math.min(3, Math.floor(lv/2)), reward: 420, heal: 22 },
-    { type: 'boulder', skillLabel: '🔥 Skill Api: Batu Lava',      title: n => `Bakar ${n} Batu Lava Erupsi`,  target: lv => 2 + Math.min(4, Math.floor(lv/2)), reward: 380, heal: 20 },
+    { type: 'burn',    skillLabel: '<i class="fa-solid fa-fire"></i> Skill Api: Bakar Hutan',    title: n => `Bakar ${n} Pohon Hutan`,       target: lv => 5 + Math.min(8, lv*2), reward: 340, heal: 16 },
+    { type: 'ring',    skillLabel: '<i class="fa-solid fa-fire"></i> Skill Api: Cincin Api',     title: n => `Terobos ${n} Cincin Api`,      target: lv => 2 + Math.min(4, Math.floor(lv/2)), reward: 360, heal: 18 },
+    { type: 'totem',   skillLabel: '<i class="fa-solid fa-fire"></i> Skill Api: Tiang Bara',     title: n => `Hancurkan ${n} Tiang Bara`,    target: lv => 1 + Math.min(3, Math.floor(lv/2)), reward: 420, heal: 22 },
+    { type: 'boulder', skillLabel: '<i class="fa-solid fa-fire"></i> Skill Api: Batu Lava',      title: n => `Bakar ${n} Batu Lava Erupsi`,  target: lv => 2 + Math.min(4, Math.floor(lv/2)), reward: 380, heal: 20 },
   ],
   ular: [
-    { type: 'arch',    skillLabel: '🐉 Skill Angin: Slalom Lincah', title: n => `Slalom ${n} Gerbang Batu`,      target: () => 2, reward: 480, heal: 22 },
-    { type: 'ring',    skillLabel: '🐉 Skill Angin: Laju Cepat',    title: n => `Terobos ${n} Cincin Api`,       target: lv => 3 + Math.min(4, Math.floor(lv/2)), reward: 460, heal: 20 },
-    { type: 'boulder', skillLabel: '🐉 Skill Angin: Badai Petir',   title: n => `Pecahkan ${n} Batu Lava`,       target: lv => 3 + Math.min(3, Math.floor(lv/2)), reward: 440, heal: 18 },
-    { type: 'totem',   skillLabel: '🐉 Skill Angin: Hantam Tiang',  title: n => `Robohkan ${n} Tiang Bara`,      target: lv => 2 + Math.min(2, Math.floor(lv/2)), reward: 500, heal: 22 },
+    { type: 'arch',    skillLabel: '<i class="fa-solid fa-wind"></i> Skill Angin: Slalom Lincah', title: n => `Slalom ${n} Gerbang Batu`,      target: () => 2, reward: 480, heal: 22 },
+    { type: 'ring',    skillLabel: '<i class="fa-solid fa-wind"></i> Skill Angin: Laju Cepat',    title: n => `Terobos ${n} Cincin Api`,       target: lv => 3 + Math.min(4, Math.floor(lv/2)), reward: 460, heal: 20 },
+    { type: 'boulder', skillLabel: '<i class="fa-solid fa-wind"></i> Skill Angin: Badai Petir',   title: n => `Pecahkan ${n} Batu Lava`,       target: lv => 3 + Math.min(3, Math.floor(lv/2)), reward: 440, heal: 18 },
+    { type: 'totem',   skillLabel: '<i class="fa-solid fa-wind"></i> Skill Angin: Hantam Tiang',  title: n => `Robohkan ${n} Tiang Bara`,      target: lv => 2 + Math.min(2, Math.floor(lv/2)), reward: 500, heal: 22 },
   ],
   es: [
-    { type: 'freeze_tree',    skillLabel: '❄️ Skill Es: Bekukan Hutan',  title: n => `Bekukan ${n} Pohon Hutan`,     target: lv => 5 + Math.min(8, lv*2), reward: 480, heal: 20 },
-    { type: 'freeze_geyser',  skillLabel: '❄️ Skill Es: Segel Magma',    title: n => `Bekukan ${n} Geyser Magma`,    target: () => 1, reward: 560, heal: 24 },
-    { type: 'freeze_boulder', skillLabel: '❄️ Skill Es: Kristal Beku',   title: n => `Bekukan ${n} Batu Lava`,       target: lv => 2 + Math.min(4, Math.floor(lv/2)), reward: 500, heal: 20 },
-    { type: 'freeze_totem',   skillLabel: '❄️ Skill Es: Tiang Kristal',  title: n => `Bekukan ${n} Tiang Bara`,      target: lv => 1 + Math.min(3, Math.floor(lv/2)), reward: 540, heal: 22 },
+    { type: 'freeze_tree',    skillLabel: '<i class="fa-solid fa-snowflake"></i> Skill Es: Bekukan Hutan',  title: n => `Bekukan ${n} Pohon Hutan`,     target: lv => 5 + Math.min(8, lv*2), reward: 480, heal: 20 },
+    { type: 'freeze_geyser',  skillLabel: '<i class="fa-solid fa-snowflake"></i> Skill Es: Segel Magma',    title: n => `Bekukan ${n} Geyser Magma`,    target: () => 1, reward: 560, heal: 24 },
+    { type: 'freeze_boulder', skillLabel: '<i class="fa-solid fa-snowflake"></i> Skill Es: Kristal Beku',   title: n => `Bekukan ${n} Batu Lava`,       target: lv => 2 + Math.min(4, Math.floor(lv/2)), reward: 500, heal: 20 },
+    { type: 'freeze_totem',   skillLabel: '<i class="fa-solid fa-snowflake"></i> Skill Es: Tiang Kristal',  title: n => `Bekukan ${n} Tiang Bara`,      target: lv => 1 + Math.min(3, Math.floor(lv/2)), reward: 540, heal: 22 },
   ],
   black: [
-    { type: 'totem',   skillLabel: '🖤 Skill Plasma: Kehancuran',  title: n => `Musnahkan ${n} Tiang Bara`,    target: lv => 2 + Math.min(3, Math.floor(lv/2)), reward: 680, heal: 24 },
-    { type: 'boulder', skillLabel: '🖤 Skill Plasma: Ledakan',     title: n => `Ledakkan ${n} Batu Lava`,      target: lv => 3 + Math.min(4, Math.floor(lv/2)), reward: 640, heal: 22 },
-    { type: 'burn',    skillLabel: '🖤 Skill Plasma: Api Gelap',   title: n => `Bakar ${n} Pohon (Plasma)`,    target: lv => 7 + Math.min(8, lv*2), reward: 620, heal: 20 },
-    { type: 'arch',    skillLabel: '🖤 Skill Plasma: Dominasi',    title: n => `Terobos ${n} Gerbang Batu`,    target: () => 2, reward: 650, heal: 24 },
+    { type: 'totem',   skillLabel: '<i class="fa-solid fa-dragon"></i> Skill Plasma: Kehancuran',  title: n => `Musnahkan ${n} Tiang Bara`,    target: lv => 2 + Math.min(3, Math.floor(lv/2)), reward: 680, heal: 24 },
+    { type: 'boulder', skillLabel: '<i class="fa-solid fa-dragon"></i> Skill Plasma: Ledakan',     title: n => `Ledakkan ${n} Batu Lava`,      target: lv => 3 + Math.min(4, Math.floor(lv/2)), reward: 640, heal: 22 },
+    { type: 'burn',    skillLabel: '<i class="fa-solid fa-dragon"></i> Skill Plasma: Api Gelap',   title: n => `Bakar ${n} Pohon (Plasma)`,    target: lv => 7 + Math.min(8, lv*2), reward: 620, heal: 20 },
+    { type: 'arch',    skillLabel: '<i class="fa-solid fa-dragon"></i> Skill Plasma: Dominasi',    title: n => `Terobos ${n} Gerbang Batu`,    target: () => 2, reward: 650, heal: 24 },
   ],
 };
 let currentMission = null;
@@ -1801,24 +1860,25 @@ function pickNextMission(idxHint = -1) {
 function updateMissionHUD() {
   if (!currentMission) return;
   ui.missionTitle.textContent = currentMission.title;
-  ui.missionSkill.textContent = currentMission.skillLabel;
+  ui.missionSkill.innerHTML = currentMission.skillLabel;
   ui.missionProg.textContent = `${currentMission.prog} / ${currentMission.target}`;
   ui.missionReward.textContent = `+${currentMission.reward} poin • +${currentMission.heal} HP`;
   ui.missionBar.style.width = clamp(currentMission.prog / currentMission.target * 100, 0, 100) + '%';
   ui.missionDoneVal.textContent = `Selesai: ${game.missionsDone}`;
 }
 function advanceMission(type, amount = 1) {
-  if (!game.playing || !currentMission || currentMission.type !== type) return;
+  if (!game.playing || !currentMission || currentMission.type !== type || currentMission.prog >= currentMission.target || bossAlive()) return;
   currentMission.prog = Math.min(currentMission.target, currentMission.prog + amount);
   updateMissionHUD();
   if (currentMission.prog >= currentMission.target) {
     game.missionsDone++;
+    onMissionCount(game.missionsDone);
     const gained = addScoreAndPoints(currentMission.reward);
     game.combo = Math.min(12, game.combo + 1); game.comboTimer = 8.5;
     game.hp = Math.min(100, game.hp + currentMission.heal);
     game.boost = Math.min(100, game.boost + 40); game.fire = Math.min(100, game.fire + 40);
     sfx.missionComplete(); ui.missionCard.classList.add('complete');
-    showToast(`🏆 Misi Selesai! +${gained} poin & +${currentMission.heal} HP`, 2600);
+    showToast(`<i class="fa-solid fa-trophy"></i> Misi Selesai! +${gained} poin & +${currentMission.heal} HP`, 2600);
     const nextIdx = (currentMission.poolIdx + 1) % (MISSION_POOLS[activeDragonSpec.id] || MISSION_POOLS.merapi).length;
     setTimeout(() => { ui.missionCard.classList.remove('complete'); pickNextMission(nextIdx); }, 900);
   }
@@ -2243,7 +2303,7 @@ function applyActiveDragonVisuals() {
     gpgpu.pMat.uniforms.uSparkTail.value.set(...activeDragonSpec.sparkTail);
     gpgpu.pMat.uniforms.uSmokeCol.value.set(...activeDragonSpec.smokeTint);
   }
-  ui.dragonTag.textContent = `${activeDragonSpec.icon} ${activeDragonSpec.name}`;
+  ui.dragonTag.innerHTML = `${activeDragonSpec.icon} ${activeDragonSpec.name}`;
   ui.dragonTag.style.background = activeDragonSpec.tagBg;
   ui.dragonTag.style.borderColor = activeDragonSpec.tagBorder;
   ui.dragonTag.style.color = activeDragonSpec.tagColor;
@@ -2284,10 +2344,10 @@ function renderShop() {
   const canAfford = save.points >= d.price;
   ui.shopDetail.className = 'shopDetail' + (equipped ? ' equipped' : '');
   const priceBadge = unlocked
-    ? `<span class="dPrice owned">${equipped ? '✓ Dipakai' : 'Dimiliki'}</span>`
-    : `<span class="dPrice">🪙 ${d.price.toLocaleString('id-ID')}</span>`;
+    ? `<span class="dPrice owned">${equipped ? '<i class="fa-solid fa-check"></i> Dipakai' : 'Dimiliki'}</span>`
+    : `<span class="dPrice"><i class="fa-solid fa-coins"></i> ${d.price.toLocaleString('id-ID')}</span>`;
   let btnHtml = '';
-  if (equipped) btnHtml = `<button class="dBtn active" disabled>✓ Sedang Dipakai</button>`;
+  if (equipped) btnHtml = `<button class="dBtn active" disabled><i class="fa-solid fa-check"></i> Sedang Dipakai</button>`;
   else if (unlocked) btnHtml = `<button class="dBtn equip" data-act="equip">Pakai ${d.name}</button>`;
   else btnHtml = `<button class="dBtn buy" data-act="buy" ${canAfford ? '' : 'disabled'}>${canAfford ? `Beli • ${d.price.toLocaleString('id-ID')} Poin` : `Kurang ${(d.price - save.points).toLocaleString('id-ID')} Poin`}</button>`;
 
@@ -2304,7 +2364,7 @@ function renderShop() {
       <div class="dDesc">${d.desc}</div>
       <div class="dStats">${d.stats.map(s => `<span class="dStat">${s}</span>`).join('')}</div>
     </div>
-    <div class="dMission">🎯 ${d.missionHint}</div>
+    <div class="dMission"><i class="fa-solid fa-bullseye"></i> ${d.missionHint}</div>
     ${btnHtml}
   `;
   const btn = ui.shopDetail.querySelector('button[data-act]');
@@ -2319,7 +2379,7 @@ function renderShop() {
       sfx.buy();
       applyActiveDragonVisuals();
       renderShop();
-      showToast(`🎉 Berhasil membeli & memakai ${d.name}!`, 2600);
+      showToast(`<i class="fa-solid fa-gift"></i> Berhasil membeli & memakai ${d.name}!`, 2600);
     } else if (btn.dataset.act === 'equip' && unlocked) {
       save.equipped = d.id;
       activeDragonSpec = d;
@@ -2350,7 +2410,7 @@ function openShopPanel(open) {
   }
 }
 // ---------- Input & Game State ----------
-const input = { up: false, down: false, left: false, right: false, boost: false, fire: false };
+const input = { up: false, down: false, left: false, right: false, boost: false, fire: false, ax: 0, ay: 0 };
 const keyMap = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right', ShiftLeft:'boost', ShiftRight:'boost', Space:'fire' };
 window.addEventListener('keydown', e => {
   if (ui.shopPanel.classList.contains('open')) {
@@ -2372,6 +2432,20 @@ document.querySelectorAll('[data-key]').forEach(btn => {
   btn.addEventListener('pointerup', () => set(false)); btn.addEventListener('pointercancel', () => set(false)); btn.addEventListener('pointerleave', () => set(false));
 });
 
+const stick = $('stick'), knob = $('knob'); let stickId = null;
+function moveStick(e) {
+  const r = stick.getBoundingClientRect(), R = r.width / 2;
+  let x = (e.clientX - r.left - R) / (R * 0.7), y = (e.clientY - r.top - R) / (R * 0.7);
+  const len = Math.hypot(x, y); if (len > 1) { x /= len; y /= len; }
+  knob.style.transform = `translate(${x * R * 0.6}px, ${y * R * 0.6}px)`;
+  input.ax = Math.abs(x) < 0.12 ? 0 : x; input.ay = Math.abs(y) < 0.12 ? 0 : y;
+}
+function resetStick() { stickId = null; input.ax = input.ay = 0; knob.style.transform = ''; }
+stick.addEventListener('pointerdown', e => { e.preventDefault(); if (stickId !== null) return; sfx.init(); stickId = e.pointerId; stick.setPointerCapture(e.pointerId); moveStick(e); });
+stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) moveStick(e); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(ev, e => { if (e.pointerId === stickId) resetStick(); });
+window.addEventListener('blur', () => { resetStick(); for (const k in input) input[k] = typeof input[k] === 'number' ? 0 : false; });
+
 const game = { playing: false, score: 0, combo: 1, comboTimer: 0, level: 1, hp: 100, boost: 100, fire: 100, time: 0, eruptTimer: 2.2, missionsDone: 0, treesBurnedTotal: 0, treesFrozenTotal: 0 };
 const player = { pos: new THREE.Vector3(0, 62, 126), vel: new THREE.Vector3(0, 0, -28), yaw: 0, pitch: -0.05, roll: 0, speed: 30, flapPhase: 0, prevFlapHalf: 0, bodyBounce: 0, bodyBounceVel: 0 };
 const camModes = ['Standar', 'Dekat', 'Sinematik'];
@@ -2379,8 +2453,8 @@ const camState = { mode: 0, yaw: 0, rollLag: 0, sideLag: 0, fov: 62, diveFactor:
 const prevViewProj = new THREE.Matrix4(), curViewProj = new THREE.Matrix4(), invViewProj = new THREE.Matrix4();
 const fwdVec = new THREE.Vector3(), tmpVec = new THREE.Vector3(), _headQ = new THREE.Quaternion();
 
-function cycleCamera() { camState.mode = (camState.mode + 1) % camModes.length; ui.camBtn.textContent = '🎥 ' + camModes[camState.mode]; showToast('Kamera: ' + camModes[camState.mode]); }
-function toggleMute() { sfx.init(); const m = sfx.toggleMute(); ui.muteBtn.textContent = m ? '🔇' : '🔊'; showToast(m ? 'Suara Dimatikan' : 'Suara Aktif'); }
+function cycleCamera() { camState.mode = (camState.mode + 1) % camModes.length; ui.camBtn.innerHTML = '<i class="fa-solid fa-video"></i> ' + camModes[camState.mode]; showToast('Kamera: ' + camModes[camState.mode]); }
+function toggleMute() { sfx.init(); const m = sfx.toggleMute(); ui.muteBtn.innerHTML = m ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>'; showToast(m ? 'Suara Dimatikan' : 'Suara Aktif'); }
 
 ui.camBtn.onclick = cycleCamera;
 ui.muteBtn.onclick = toggleMute;
@@ -2413,9 +2487,9 @@ function applyFX() {
 }
 ui.resSlider.oninput = e => { FX.autoQuality = false; FX.resScale = Number(e.target.value) / 100; applyFX(); renderFxToggles(); };
 ui.ptSlider.oninput = e => { FX.autoQuality = false; FX.particleCount = Number(e.target.value); applyFX(); renderFxToggles(); };
-$('presetAllOn').onclick = () => { Object.assign(FX, { autoQuality:true, clouds:true, gpuParticles:true, forestFire:true, motionBlur:true, colorGrading:true, atmosphere:true, shadows:true, lavaBelly:true, resScale:1.0, particleCount:12288 }); applyFX(); renderFxToggles(); showToast('✨ Semua Efek ON'); };
-$('presetMobile').onclick = () => { Object.assign(FX, { autoQuality:true, clouds:true, gpuParticles:true, forestFire:true, motionBlur:false, colorGrading:true, atmosphere:true, shadows:false, lavaBelly:true, resScale:0.72, particleCount:4096 }); applyFX(); renderFxToggles(); showToast('📱 Mode HP Aktif'); };
-$('presetAllOff').onclick = () => { Object.assign(FX, { autoQuality:false, clouds:false, gpuParticles:false, forestFire:false, motionBlur:false, colorGrading:false, atmosphere:false, shadows:false, lavaBelly:false, resScale:0.6, particleCount:1024 }); applyFX(); renderFxToggles(); showToast('⚡ Semua Efek OFF'); };
+$('presetAllOn').onclick = () => { Object.assign(FX, { autoQuality:true, clouds:true, gpuParticles:true, forestFire:true, motionBlur:true, colorGrading:true, atmosphere:true, shadows:true, lavaBelly:true, resScale:1.0, particleCount:12288 }); applyFX(); renderFxToggles(); showToast('<i class="fa-solid fa-wand-magic-sparkles"></i> Semua Efek ON'); };
+$('presetMobile').onclick = () => { Object.assign(FX, { autoQuality:true, clouds:true, gpuParticles:true, forestFire:true, motionBlur:false, colorGrading:true, atmosphere:true, shadows:false, lavaBelly:true, resScale:0.72, particleCount:4096 }); applyFX(); renderFxToggles(); showToast('<i class="fa-solid fa-mobile-screen"></i> Mode HP Aktif'); };
+$('presetAllOff').onclick = () => { Object.assign(FX, { autoQuality:false, clouds:false, gpuParticles:false, forestFire:false, motionBlur:false, colorGrading:false, atmosphere:false, shadows:false, lavaBelly:false, resScale:0.6, particleCount:1024 }); applyFX(); renderFxToggles(); showToast('<i class="fa-solid fa-bolt"></i> Semua Efek OFF'); };
 renderFxToggles(); applyFX(); applyActiveDragonVisuals();
 
 // FPS & Auto-Adaptive Quality
@@ -2461,15 +2535,15 @@ function drawRadar() {
 function damagePlayer(amount, msg) {
   if (!game.playing) return;
   game.hp = Math.max(0, game.hp - amount * activeDragonSpec.dmgMult);
-  game.combo = 1; sfx.boom(0.32); ui.dmgFlash.style.opacity = '1'; lastHpFlash = game.time;
+  game.combo = 1; sfx.boom(0.32); sfx.roar(activeDragonSpec.id); ui.dmgFlash.style.opacity = '1'; lastHpFlash = game.time;
   if (msg) showToast(msg);
   if (game.hp <= 0) {
-    game.playing = false; ui.overlay.style.display = 'flex'; ui.startBtn.textContent = 'Terbang Lagi';
+    game.playing = false; ui.touchUI.classList.remove('playing'); resetStick(); ui.overlay.style.display = 'flex'; ui.startBtn.textContent = 'Terbang Lagi';
     ui.readyMsg.textContent = `Skor: ${game.score.toLocaleString('id-ID')} • Poin Toko: ${save.points.toLocaleString('id-ID')} • Misi: ${game.missionsDone}`;
   }
 }
 function startGame() {
-  sfx.init(); openShopPanel(false); openFxPanel(false);
+  sfx.init(); openShopPanel(false); openFxPanel(false); clearEnemies();
   game.playing = true; game.score = 0; game.combo = 1; game.comboTimer = 0; game.level = 1;
   game.hp = 100; game.boost = 100; game.fire = 100; game.eruptTimer = 2.0; game.missionsDone = 0; game.treesBurnedTotal = 0; game.treesFrozenTotal = 0;
   player.pos.set(0, 62, 126); player.yaw = 0; player.pitch = -0.04; player.roll = 0; player.speed = 32;
@@ -2478,8 +2552,162 @@ function startGame() {
   if (isMobile) ui.touchUI.classList.add('playing');
   showToast(`${activeDragonSpec.icon} ${activeDragonSpec.name} lepas landas! Selesaikan Misi.`);
 }
-ui.startBtn.onclick = startGame;
+ui.startBtn.onclick = () => { startGame(); sfx.roar(activeDragonSpec.id); };
 window.addEventListener('resize', resizeTargets);
+
+// ---------- Musuh: Prajurit, Penyihir, Naga Lawan, Titan ----------
+const enemies = [], shots = [], rivalCache = {};
+let bossShown = false;
+const bossAlive = () => enemies.some(e => e.boss);
+const shotGeo = new THREE.SphereGeometry(1, 8, 6);
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
+const flat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, emissive: c, emissiveIntensity: 0.18 });
+const part = (g, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+const groundY = (x, z) => Math.max(SEA_LEVEL + 0.5, getTerrainHeight(x, z));
+
+function humanoid(body, glow, mage) {
+  const g = new THREE.Group(), m = flat(body);
+  part(g, new THREE.CylinderGeometry(0.6, 1, 2.4, 8), m, 0, 2.2, 0);
+  part(g, new THREE.SphereGeometry(0.65, 10, 8), flat(0xd9a77a), 0, 4, 0);
+  part(g, new THREE.ConeGeometry(0.85, mage ? 2 : 0.8, 8), m, 0, mage ? 5.3 : 4.7, 0);
+  part(g, new THREE.CylinderGeometry(0.12, 0.12, 4.5, 6), flat(glow), 1.2, 3, 0);
+  g.scale.setScalar(1.4); return g;
+}
+function titanModel(color) {
+  const g = new THREE.Group(), m = flat(color), glow = new THREE.MeshBasicMaterial({ color: 0xffa23a });
+  part(g, new THREE.BoxGeometry(11, 13, 7), m, 0, 19, 0);
+  part(g, new THREE.DodecahedronGeometry(4), m, 0, 29, 0);
+  part(g, new THREE.SphereGeometry(2, 10, 8), glow, 0, 20, 3.2);
+  for (const s of [-1, 1]) {
+    part(g, new THREE.BoxGeometry(3.5, 15, 3.5), m, s * 8, 17, 0);
+    part(g, new THREE.BoxGeometry(4, 13, 4), m, s * 3, 6.5, 0);
+    part(g, new THREE.SphereGeometry(0.8, 8, 6), glow, s * 1.5, 29.5, 3.4);
+  }
+  return g;
+}
+function addEnemy(kind, mesh, x, y, z, o) {
+  scene.add(mesh); mesh.position.set(x, y, z); mesh.visible = true;
+  enemies.push({ kind, mesh, max: o.hp, cd: 2 + Math.random() * 2, side: Math.random() < 0.5 ? -1 : 1, think: 0, flee: 0, ...o });
+}
+function spawnGround(kind, i, n) {
+  const ang = Math.random() * 0.6 + i / n * Math.PI * 2, d = kind === 'titan' ? 90 : 48;
+  const x = player.pos.x + Math.cos(ang) * d, z = player.pos.z + Math.sin(ang) * d;
+  if (kind === 'titan') addEnemy(kind, titanModel([0x6b5a50, 0x4a5f6e, 0x5a3b52][i]), x, groundY(x, z), z, { hp: 150, rad: 9, aim: 20, speed: 8, dmg: 16, boss: true });
+  else { const mage = i % 2 === 1; addEnemy(mage ? 'mage' : 'soldier', humanoid(mage ? 0x5b2a9a : 0x7b8794, mage ? 0xd870ff : 0x8a5a2b, mage), x, groundY(x, z), z, { hp: 16, rad: 3, aim: 4, speed: 9, dmg: mage ? 9 : 6, boss: false }); }
+}
+function spawnRival() {
+  const ids = Object.keys(dragonModels).filter(i => i !== activeDragonSpec.id);
+  const id = ids[Math.floor(Math.random() * ids.length)];
+  const mdl = rivalCache[id] || (rivalCache[id] = id === 'ular' ? buildSerpentDragon() : buildWingedDragon(DRAGON_THEMES[id]));
+  const spec = DRAGON_SHOP.find(d => d.id === id);
+  addEnemy('rival', mdl.root, player.pos.x + 70, player.pos.y + 15, player.pos.z - 50, { hp: 220, rad: 6, aim: 0, speed: 34, dmg: 11, boss: true, mdl, name: spec.name, color: spec.lightColor, phase: 0 });
+}
+function onMissionCount(n) {
+  const all = n % 10 === 0, list = [];
+  if ((all || n % 2 === 0) && !enemies.some(e => e.kind === 'soldier' || e.kind === 'mage')) { for (let i = 0; i < 6; i++) spawnGround('soldier', i, 6); list.push('Prajurit & penyihir'); }
+  if ((all || n % 4 === 0) && !enemies.some(e => e.kind === 'titan')) { for (let i = 0; i < 3; i++) spawnGround('titan', i, 3); list.push('3 Titan'); }
+  if ((all || n % 6 === 0) && !enemies.some(e => e.kind === 'rival')) { spawnRival(); list.push('Naga lawan'); }
+  if (list.length) setTimeout(() => { showToast(`${list.join(', ')} menyerang!`, 3200); sfx.roar('black'); }, 1000);
+}
+function clearEnemies() {
+  for (const e of enemies) scene.remove(e.mesh);
+  for (const s of shots) scene.remove(s.mesh);
+  enemies.length = shots.length = 0; bossShown = false; ui.missionCard.classList.remove('complete');
+}
+function shoot(e, from, spread) {
+  const speed = e.kind === 'titan' ? 46 : 60;
+  const lead = from.distanceTo(player.pos) / speed * 0.8;
+  const color = e.color || (e.kind === 'mage' ? 0xd870ff : e.kind === 'titan' ? 0xff6a1f : 0xf2e3c0);
+  const m = new THREE.Mesh(shotGeo, new THREE.MeshBasicMaterial({ color }));
+  m.position.copy(from); m.scale.setScalar(e.kind === 'titan' ? 2.6 : e.kind === 'soldier' ? 0.5 : 1.2); scene.add(m);
+  const vel = new THREE.Vector3().copy(player.pos).addScaledVector(player.vel, lead).sub(from).normalize();
+  vel.x += (Math.random() - 0.5) * spread; vel.y += (Math.random() - 0.5) * spread; vel.multiplyScalar(speed);
+  shots.push({ mesh: m, vel, life: 4, dmg: e.dmg, rad: e.kind === 'titan' ? 5 : 3.2 });
+}
+function updateEnemies(dt, firing) {
+  const range = activeDragonSpec.range, cone = Math.acos(activeDragonSpec.coneDot);
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i], pos = e.mesh.position;
+    const center = _a.copy(pos); center.y += e.aim;
+    const toE = _b.subVectors(center, curMouthPos), d = toE.length() || 1;
+    const angle = Math.acos(clamp(toE.dot(mouthDir) / d, -1, 1));
+    const wide = Math.asin(Math.min(0.9, e.rad / d));
+    if (firing && d < range + e.rad && angle < cone + wide) {
+      e.hp -= 30 * dt;
+      if (e.kind === 'rival' && e.flee <= 0 && Math.random() < dt * 2.5) e.flee = 2.2;
+    }
+    if (e.hp <= 0) {
+      scene.remove(e.mesh); enemies.splice(i, 1); sfx.boom(0.3);
+      const gained = addScoreAndPoints(e.kind === 'rival' ? 900 : e.kind === 'titan' ? 600 : 80);
+      game.hp = Math.min(100, game.hp + (e.boss ? 20 : 4));
+      showToast(`${e.name || (e.kind === 'titan' ? 'Titan' : e.kind === 'mage' ? 'Penyihir' : 'Prajurit')} dikalahkan! +${gained}`);
+      continue;
+    }
+    // Waktu reaksi: keputusan menghindar diperbarui berkala agar tetap bisa dikenai
+    e.think -= dt;
+    if (e.think <= 0) { e.think = 0.35 + Math.random() * 0.4; e.danger = firing && d < range + 25 && angle < cone + 0.3; if (Math.random() < 0.25) e.side *= -1; }
+    const dx = player.pos.x - pos.x, dz = player.pos.z - pos.z, hd = Math.hypot(dx, dz) || 1, fx = dx / hd, fz = dz / hd;
+    let mx = -fz * e.side, mz = fx * e.side; // menyamping
+    if (e.kind === 'rival') {
+      e.flee -= dt;
+      const flee = e.flee > 0 || e.hp < e.max * 0.25 && d < 55;
+      // incar posisi di belakang-samping pemain
+      const tx = player.pos.x + Math.sin(player.yaw) * 30 + Math.cos(player.yaw) * 18 * e.side;
+      const tz = player.pos.z + Math.cos(player.yaw) * 30 - Math.sin(player.yaw) * 18 * e.side;
+      if (flee) { mx = -fx + mx * 0.7; mz = -fz + mz * 0.7; }
+      else if (!e.danger) { mx = tx - pos.x; mz = tz - pos.z; }
+      if (Math.hypot(pos.x, pos.z) > 200) { mx = -pos.x; mz = -pos.z; }
+      const len = Math.hypot(mx, mz) || 1, sp = e.speed * (flee ? 1.3 : 1) * Math.min(1, flee || e.danger ? 1 : len / 12);
+      pos.x += mx / len * sp * dt; pos.z += mz / len * sp * dt;
+      const ty = clamp(player.pos.y + (e.danger ? 16 * e.side : 4), groundY(pos.x, pos.z) + 8, 165);
+      pos.y += clamp(ty - pos.y, -16 * dt, 16 * dt);
+      e.mesh.rotation.order = 'YXZ';
+      e.mesh.rotation.set(0, flee ? Math.atan2(-mx, -mz) : Math.atan2(-dx, -dz), e.danger ? e.side * 0.5 : 0);
+      e.phase += dt * (flee ? 1.6 : 1.1);
+      e.mdl.animate(dt, game.time, { flapPhase: e.phase, glide: 0, speedNorm: 0.4, firing: e.cd < 0.4, roll: 0, pitch: 0, bodyBounce: 0 });
+    } else {
+      const keep = e.kind === 'titan' ? 45 : 32;
+      if (!e.danger) { const s = hd > keep ? 1 : hd < keep * 0.6 ? -1 : 0; mx = fx * s + mx * 0.3; mz = fz * s + mz * 0.3; }
+      const sp = e.speed * (e.danger ? 1.4 : 1);
+      pos.x += mx * sp * dt; pos.z += mz * sp * dt; pos.y = groundY(pos.x, pos.z);
+      e.mesh.rotation.y = Math.atan2(dx, dz);
+    }
+    // Cari celah: menyerang lebih cepat saat pemain tidak menghadap musuh
+    const open = angle > cone + 0.35;
+    e.cd -= dt * (open ? 1.6 : 0.6);
+    if (e.cd <= 0 && d < 120 && e.flee <= 0) {
+      e.cd = e.kind === 'titan' ? 4.5 : e.kind === 'rival' ? 2.4 : 3.8;
+      const from = new THREE.Vector3().copy(pos); from.y += e.kind === 'titan' ? 26 : e.kind === 'rival' ? 1 : 5;
+      for (let k = 0; k < (e.kind === 'rival' ? 3 : 1); k++) shoot(e, from, k * 0.09 + 0.02);
+      if (e.boss) sfx.noise(0.5, 'lowpass', 900, 100, 0.35);
+    }
+  }
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]; s.life -= dt; s.mesh.position.addScaledVector(s.vel, dt);
+    const hit = s.mesh.position.distanceTo(player.pos) < s.rad;
+    if (hit) damagePlayer(s.dmg, 'Terkena serangan musuh!');
+    const burned = firing && _c.subVectors(s.mesh.position, curMouthPos).length() < range * 0.6 && _c.normalize().dot(mouthDir) > activeDragonSpec.coneDot;
+    if (hit || burned || s.life <= 0) { scene.remove(s.mesh); shots.splice(i, 1); }
+  }
+  const bosses = enemies.filter(e => e.boss);
+  if (bosses.length) {
+    bossShown = true;
+    const hp = bosses.reduce((a, e) => a + e.hp, 0), max = bosses.reduce((a, e) => a + e.max, 0);
+    const rival = bosses.find(e => e.kind === 'rival'), titans = bosses.filter(e => e.kind === 'titan').length;
+    ui.missionTitle.textContent = 'Kalahkan ' + [rival && rival.name, titans && `${titans} Titan`].filter(Boolean).join(' & ');
+    ui.missionSkill.textContent = 'Misi pertempuran';
+    ui.missionBar.style.width = (100 - hp / max * 100) + '%';
+    ui.missionProg.textContent = `HP musuh ${Math.ceil(hp / max * 100)}%`;
+  } else if (bossShown) { bossShown = false; updateMissionHUD(); }
+}
+function drawEnemyRadar() {
+  const cos = Math.cos(player.yaw), sin = Math.sin(player.yaw);
+  for (const e of enemies) {
+    const x = (e.mesh.position.x - player.pos.x) * 60 / 230, z = (e.mesh.position.z - player.pos.z) * 60 / 230;
+    radarCtx.fillStyle = e.boss ? '#ff2bd6' : '#ff3030';
+    radarCtx.beginPath(); radarCtx.arc(70 + x * cos - z * sin, 70 + x * sin + z * cos, e.boss ? 5 : 2.6, 0, 6.28); radarCtx.fill();
+  }
+}
 
 // ---------- Main Loop ----------
 const clock = new THREE.Clock(); let lastHpFlash = 0;
@@ -2496,8 +2724,8 @@ function animate() {
   const dId = activeDragonSpec.id;
 
   if (game.playing && !pausedByShop) {
-    const turnIn = (input.left ? 1 : 0) - (input.right ? 1 : 0);
-    const pitchIn = (input.up ? 1 : 0) - (input.down ? 1 : 0);
+    const turnIn = clamp((input.left ? 1 : 0) - (input.right ? 1 : 0) - input.ax, -1, 1);
+    const pitchIn = clamp((input.up ? 1 : 0) - (input.down ? 1 : 0) - input.ay, -1, 1);
     player.yaw += turnIn * 1.65 * activeDragonSpec.turnMult * dt;
     player.pitch = clamp(player.pitch + pitchIn * 1.35 * dt, -0.78, 0.72);
     if (pitchIn === 0) player.pitch = lerp(player.pitch, 0, dt * 1.2);
@@ -2528,8 +2756,9 @@ function animate() {
   const curHalf = Math.floor(player.flapPhase);
   if (curHalf !== player.prevFlapHalf) {
     player.prevFlapHalf = curHalf;
+    if (dragon.isWingless && game.playing && !pausedByShop) sfx.wing(1, true);
     if (!dragon.isWingless && glide < 0.55) {
-      if (game.playing && !pausedByShop) sfx.flap(boosting ? 1.25 : 0.95);
+      if (game.playing && !pausedByShop) sfx.wing(boosting ? 1.2 : 0.9, false);
       camState.shakeVel -= (boosting ? 1.9 : 1.25) * (camState.mode === 1 ? 1.35 : camState.mode === 2 ? 0.6 : 1.0);
     }
   }
@@ -2583,7 +2812,7 @@ function animate() {
         t.active = false; t.grp.visible = false; t.respawn = 13.0;
         const gained = addScoreAndPoints(dId === 'es' ? 240 : 220);
         game.fire = Math.min(100, game.fire + 18);
-        if (dId === 'es') { sfx.freeze(); showToast(`❄ Tiang Bara Membeku! +${gained}`); advanceMission('freeze_totem', 1); }
+        if (dId === 'es') { sfx.freeze(); showToast(`<i class="fa-solid fa-snowflake"></i> Tiang Bara Membeku! +${gained}`); advanceMission('freeze_totem', 1); }
         else { sfx.boom(0.24); showToast(`Tiang Bara Hancur! +${gained}`); advanceMission('totem', 1); }
       }
     }
@@ -2608,7 +2837,7 @@ function animate() {
         if (gp.dot(mouthDir) > 0.62) {
           g.frozenTimer = 11.0; g.plume.visible = false; g.iceCap.visible = true;
           const gained = addScoreAndPoints(300); sfx.freeze();
-          showToast(`❄ Geyser Magma Membeku! +${gained}`); advanceMission('freeze_geyser', 1); continue;
+          showToast(`<i class="fa-solid fa-snowflake"></i> Geyser Magma Membeku! +${gained}`); advanceMission('freeze_geyser', 1); continue;
         }
       }
     }
@@ -2637,7 +2866,7 @@ function animate() {
       if (tmpVec.dot(mouthDir) > activeDragonSpec.coneDot) {
         if (dId === 'es' && !b.frozen) {
           b.frozen = true; b.freezeTimer = 2.6; b.mesh.material = boulderFrozenMat;
-          const gained = addScoreAndPoints(170); sfx.freeze(); showToast(`❄ Batu Lava Membeku! +${gained}`); advanceMission('freeze_boulder', 1); continue;
+          const gained = addScoreAndPoints(170); sfx.freeze(); showToast(`<i class="fa-solid fa-snowflake"></i> Batu Lava Membeku! +${gained}`); advanceMission('freeze_boulder', 1); continue;
         } else if (dId !== 'es') {
           const gained = addScoreAndPoints(150); sfx.boom(0.18); showToast(`${activeDragonSpec.icon} Batu Lava Hancur! +${gained}`); advanceMission('boulder', 1);
           scene.remove(b.mesh); boulders.splice(i, 1); continue;
@@ -2651,6 +2880,7 @@ function animate() {
   }
   if (game.time - lastHpFlash > 0.16) ui.dmgFlash.style.opacity = '0';
 
+  if (game.playing && !pausedByShop) updateEnemies(dt, firing);
   const diveRaw = game.playing ? clamp(-player.pitch*1.65, 0, 1) : 0;
   camState.diveFactor = lerp(camState.diveFactor, diveRaw, dt*(diveRaw>camState.diveFactor?4.5:2.2));
   camState.fov = lerp(camState.fov, clamp(62 + camState.diveFactor*17.5 + (boosting?10.5:0), 54, 88), dt*4.5);
@@ -2679,13 +2909,14 @@ function animate() {
   ui.score.textContent = game.score.toLocaleString('id-ID'); ui.points.textContent = save.points.toLocaleString('id-ID');
   ui.combo.textContent = 'x' + game.combo; ui.level.textContent = 'Lv ' + game.level;
   ui.hpBar.style.width = game.hp + '%'; ui.boostBar.style.width = game.boost + '%'; ui.fireBar.style.width = game.fire + '%';
-  ui.flapPill.innerHTML = dragon.isWingless ? `Gerak: <b>Meliuk</b>` : `Kepakan: <b>${glide>0.55?'Meluncur':downVel>0.15?'Turun Cepat ⚡':'Naik Pelan'}</b>`;
+  ui.flapPill.innerHTML = dragon.isWingless ? `Gerak: <b>Meliuk</b>` : `Kepakan: <b>${glide>0.55?'Meluncur':downVel>0.15?'Turun Cepat <i class="fa-solid fa-bolt"></i>':'Naik Pelan'}</b>`;
   ui.fovPill.innerHTML = `FOV: <b>${Math.round(camState.fov)}°${camState.diveFactor>0.25?' ↓':''}</b>`;
   ui.fovPill.classList.toggle('dive', camState.diveFactor > 0.25);
   ui.blurPill.innerHTML = `Blur: <b>${!FX.motionBlur?'OFF':boosting?'MAX':speedNorm>0.5?'Cepat':'Normal'}</b>`;
   const lavaPct = Math.round(lavaProx * 100); ui.lavaPill.innerHTML = `Pendar Lava: <b>${lavaPct}%</b>`;
   ui.lavaPill.classList.toggle('lava', lavaPct > 25 && FX.lavaBelly);
-  drawRadar();
+  drawRadar(); drawEnemyRadar();
+  if (game.playing && !pausedByShop) sfx.ambient(dt, dId, firing, burningIndices.length, frozenTreeIndices.length, geysers.some(g => g.erupting && g.frozenTimer <= 0 && Math.hypot(player.pos.x - g.x, player.pos.z - g.z) < 90));
 }
 
 const gpInfo = HAS_GPGPU ? `${FX.particleCount.toLocaleString('id-ID')} GPU particles (${canFloatRT?'FP32':'FP16'})` : 'Mode Ringan';
