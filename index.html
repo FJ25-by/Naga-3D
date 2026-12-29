@@ -1995,7 +1995,6 @@ function resizeTargets() {
   sceneRT = makeSceneRT(w, h);
   if (typeof resizeShopPreview === 'function') resizeShopPreview();
 }
-resizeTargets();
 
 const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const postMat = new THREE.ShaderMaterial({
