@@ -719,8 +719,46 @@ Object.assign(SoundEngine.prototype, {
     o.connect(g).connect(this.master); o.start(t); o.stop(t + dur);
   },
   roar(id) {
-    const base = { merapi: 110, ular: 190, es: 240, black: 70 }[id] || 110;
-    this.tone(1.1, 'sawtooth', base * 1.5, base * 0.6, 0.16); this.tone(1.0, 'square', base * 0.76, base * 0.4, 0.07, 0.05); this.noise(1.1, 'lowpass', 1200, 200, 0.25);
+    if (!this.ready || this.muted) return;
+    const c = this.ctx, t = c.currentTime, base = { merapi: 95, ular: 150, es: 180, black: 62 }[id] || 95, dur = 1.3;
+    const out = c.createGain(), shaper = c.createWaveShaper(), formant = c.createBiquadFilter();
+    const curve = new Float32Array(256); for (let i = 0; i < 256; i++) curve[i] = Math.tanh((i / 128 - 1) * 4);
+    shaper.curve = curve; formant.type = 'lowpass'; formant.Q.value = 6;
+    formant.frequency.setValueAtTime(300, t); formant.frequency.exponentialRampToValueAtTime(1400, t + 0.35); formant.frequency.exponentialRampToValueAtTime(250, t + dur);
+    out.gain.setValueAtTime(0.001, t); out.gain.linearRampToValueAtTime(0.32, t + 0.18); out.gain.setValueAtTime(0.28, t + 0.7); out.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    const lfo = c.createOscillator(), depth = c.createGain(); lfo.frequency.value = 27; depth.gain.value = base * 0.22; lfo.connect(depth);
+    for (const m of [1, 1.51, 0.5]) {
+      const o = c.createOscillator(); o.type = 'sawtooth'; depth.connect(o.frequency);
+      o.frequency.setValueAtTime(base * m, t); o.frequency.linearRampToValueAtTime(base * m * 1.7, t + 0.3); o.frequency.exponentialRampToValueAtTime(base * m * 0.6, t + dur);
+      o.connect(shaper); o.start(t); o.stop(t + dur);
+    }
+    shaper.connect(formant).connect(out).connect(this.master); lfo.start(t); lfo.stop(t + dur);
+    this.noise(dur, 'bandpass', 900, 300, 0.3);
+  },
+  forest(level) {
+    if (!this.ready) return;
+    const c = this.ctx;
+    if (!this.fire3) {
+      const sr = c.sampleRate, make = fill => { const b = c.createBuffer(1, sr * 6, sr); fill(b.getChannelData(0)); return b; };
+      const rumble = make(d => { let v = 0; for (let i = 0; i < d.length; i++) { v = (v + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = v * 3.5; } });
+      const crackle = make(d => { // letupan acak, kadang bergerombol
+        for (let k = 0; k < 140; k++) {
+          let at = Math.floor(Math.random() * d.length);
+          for (let n = Math.random() < 0.2 ? 6 : 1; n > 0; n--) {
+            const len = sr * (0.001 + Math.random() ** 3 * 0.018), amp = 0.15 + Math.random() ** 2 * 0.85;
+            for (let i = 0; i < len && at + i < d.length; i++) d[at + i] += (Math.random() * 2 - 1) * amp * Math.exp(-5 * i / len);
+            at += Math.floor(sr * (0.008 + Math.random() * 0.04));
+          }
+        }
+      });
+      this.fire3 = [[rumble, 'lowpass', 420, 0.5], [this.noiseBuf, 'bandpass', 2600, 0.05], [crackle, 'highpass', 900, 0.7]].map(([buf, type, freq, vol]) => {
+        const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        s.buffer = buf; s.loop = true; f.type = type; f.frequency.value = freq; g.gain.value = 0;
+        s.connect(f).connect(g).connect(this.master); s.start(); return { g, vol };
+      });
+    }
+    const flicker = 0.8 + Math.sin(c.currentTime * 2.3) * 0.12 + Math.sin(c.currentTime * 5.7) * 0.08;
+    this.fire3.forEach((l, i) => l.g.gain.setTargetAtTime(level * l.vol * (i < 2 ? flicker : 1), c.currentTime, 0.25));
   },
   wing(strength, wingless) {
     if (wingless) { this.noise(0.55, 'bandpass', 500, 1700, 0.12); return; }
@@ -734,7 +772,6 @@ Object.assign(SoundEngine.prototype, {
       else if (id === 'black') { if (hit(10)) this.tone(0.2, 'sawtooth', 180 + Math.random() * 200, 50, 0.08); }
       else if (hit(18)) this.noise(0.09, 'bandpass', 500 + Math.random() * 1800, 300, 0.22);
     }
-    if (burning && hit(Math.min(16, 3 + burning * 0.5))) this.noise(0.05, 'highpass', 1800 + Math.random() * 3000, 1200, 0.12);
     if (frozen && hit(Math.min(2.5, 0.3 + frozen * 0.06))) this.tone(0.3, 'triangle', 1200 + Math.random() * 1600, 700, 0.035);
     if (erupting && hit(6)) this.noise(0.6, 'lowpass', 300, 70, 0.3);
   }
@@ -2543,7 +2580,7 @@ function damagePlayer(amount, msg) {
   }
 }
 function startGame() {
-  sfx.init(); openShopPanel(false); openFxPanel(false); clearEnemies();
+  sfx.init(); openShopPanel(false); openFxPanel(false); clearEnemies(); nextIdleRoar = game.time + 8;
   game.playing = true; game.score = 0; game.combo = 1; game.comboTimer = 0; game.level = 1;
   game.hp = 100; game.boost = 100; game.fire = 100; game.eruptTimer = 2.0; game.missionsDone = 0; game.treesBurnedTotal = 0; game.treesFrozenTotal = 0;
   player.pos.set(0, 62, 126); player.yaw = 0; player.pitch = -0.04; player.roll = 0; player.speed = 32;
@@ -2710,7 +2747,7 @@ function drawEnemyRadar() {
 }
 
 // ---------- Main Loop ----------
-const clock = new THREE.Clock(); let lastHpFlash = 0;
+const clock = new THREE.Clock(); let lastHpFlash = 0, fireHeld = false, fireAt = 0, nextBreathRoar = 0, nextIdleRoar = 8;
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05); game.time += dt; atmoUniforms.uTime.value = game.time; updateFPS(dt);
@@ -2719,7 +2756,14 @@ function animate() {
 
   const pausedByShop = ui.shopPanel.classList.contains('open');
   if (pausedByShop) updateShopPreview(dt);
-  const firing = game.playing && !pausedByShop && input.fire && game.fire > 2;
+  const wantFire = game.playing && !pausedByShop && input.fire && game.fire > 2;
+  if (wantFire && !fireHeld && game.time >= nextBreathRoar) { sfx.roar(activeDragonSpec.id); fireAt = game.time + 0.45; nextBreathRoar = game.time + 3; }
+  fireHeld = wantFire;
+  if (game.playing && !pausedByShop && !wantFire && game.time >= nextIdleRoar) { sfx.roar(activeDragonSpec.id); nextIdleRoar = game.time + 10 + Math.random() * 12; }
+  const firing = wantFire && game.time >= fireAt;
+  let fireLevel = 0;
+  if (game.playing && !pausedByShop) for (const i of burningIndices) fireLevel += Math.max(0, 1 - Math.hypot(trees[i].x - player.pos.x, trees[i].z - player.pos.z) / 160);
+  sfx.forest(fireLevel ? Math.min(1, 0.3 + fireLevel * 0.08) : 0);
   const boosting = game.playing && !pausedByShop && input.boost && game.boost > 2;
   const dId = activeDragonSpec.id;
 
